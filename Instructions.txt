@@ -1,0 +1,129 @@
+
+chmod 400 "key pair-cllg33.pem"
+
+
+
+# Re-zip the backend with the fix
+cd "/Users/jeevansai/Documents/DISTRIBUTEDSYSTEMS AWS"
+zip -r backend.zip backend -x "backend/node_modules/*"
+
+scp -i "key pair-cllg33.pem" backend.zip ec2-user@13.206.88.126:/home/ec2-user/
+
+
+scp -i "key pair-cllg33.pem" backend.zip ec2-user@13.233.179.206:/home/ec2-user/
+scp -i "key pair-cllg33.pem" backend.zip ec2-user@65.0.130.246:/home/ec2-user/
+
+
+
+
+
+
+
+
+ cd documents
+cd "distributedsystems aws"
+
+
+ssh -i "key pair-cllg33.pem" ec2-user@13.206.88.126
+
+ssh -i "key pair-cllg33.pem" ec2-user@13.233.179.206
+
+ssh -i "key pair-cllg33.pem" ec2-user@65.0.130.246
+
+unzip -o backend.zip # -o 
+
+sudo dnf install -y nodejs
+npm install
+
+npm install socket.io
+node server.js
+
+# This kills all running Node processes instantly
+sudo pkill -9 node
+
+cd "/Users/jeevansai/Documents/DISTRIBUTEDSYSTEMS AWS/frontend"
+npm run build
+
+
+USE `exam-db`;
+
+for i in {1..100}; do curl -s http://Applicationbalancer-1153151869.ap-south-1.elb.amazonaws.com/api/server-info | grep -oE "Backend-Server-0[1-3]|AWS-Node-Instance"; done | sort | uniq -c
+
+
+Applicationbalancer-1153151869.ap-south-1.elb.amazonaws.com
+
+Applicationbalancer-1153151869.ap-south-1.elb.amazonaws.com
+
+
+
+
+
+
+# --- DATABASE CONFIGURATION ---
+# MongoDB Atlas (Central Identity)
+MONGODB_URI=mongodb+srv://ts24j5695:ts24j5695@jeevansai.kgpqus9.mongodb.net/exam_auth?retryWrites=true&w=majority
+# AWS RDS MySQL Primary (Read/Write)
+DB_HOST=exam-db.cl2ww0w8g7po.ap-south-1.rds.amazonaws.com
+DB_USER=admin
+DB_PASS=ts24j5695
+DB_NAME=exam-db
+
+# AWS RDS MySQL Replica (Read-only)
+DB_REPLICA_HOST=replica-1.cl2ww0w8g7po.ap-south-1.rds.amazonaws.com
+
+# --- SERVER CONFIGURATION ---
+PORT=5000
+JWT_SECRET=this_is_a_very_secret_key_12345
+
+
+ Layer-by-Layer Security Rules
+Layer 1: The Load Balancer (alb-sg)
+This is the "Receptionist." It is the only part of your system that talks directly to the public internet.
+
+Inbound Rule:
+Port 80 (HTTP) from 0.0.0.0/0 (Anywhere).
+Purpose: To allow students from any network to open the website.
+Outbound Rule:
+All Traffic to Custom (backend-sg) or 0.0.0.0/0.
+Purpose: To forward the student's request to your backend servers.
+Layer 2: The Backend Servers (backend-sg)
+This is the "Engine Room." It processes the logic and calculates exam scores.
+
+Inbound Rule 1:
+Port 5000 from Custom (alb-sg).
+Best Practice: In production, you only allow the ALB to talk to this port.
+Inbound Rule 2:
+Port 22 (SSH) from My IP.
+Purpose: So ONLY YOU can connect via terminal to manage the code.
+Outbound Rule:
+All Traffic to 0.0.0.0/0.
+Purpose: Your servers need to reach out to the RDS Database and the MongoDB Atlas cloud.
+Layer 3: The Database (rds-sg)
+This is the "Vault." It stores all the exam questions and student results.
+
+Inbound Rule:
+Port 3306 (MySQL) from Custom (backend-sg).
+Crucial: This ensures that NO ONE can touch the database directly except your servers.
+Outbound Rule:
+N/A (Usually allowed to all by default).
+3. Summary of Key Interaction
+Step	From	To	Port	Rationale
+1	Student Phone	Load Balancer	80	Standard web traffic.
+2	Load Balancer	EC2 Backend	5000	Our Node.js app's specific port.
+3	EC2 Backend	RDS MySQL	3306	Database communication port.
+4	EC2 Backend	MongoDB Atlas	443	Secure cloud API for Auth.
+
+
+
+
+'exam_assignments'
+'exams'
+'faculties'
+'messages'
+'questions'
+'results'
+'students'
+'submissions'
+
+
+
